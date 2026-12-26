@@ -6,7 +6,7 @@ import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 
-const appVersion = '0.1.0'; // pubspec.yaml's
+const appVersion = '1.0.0'; // pubspec.yaml's
 
 final appLog = AppLog();
 void trace(String what) => appLog.add(what);

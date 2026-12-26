@@ -49,6 +49,11 @@ then `--server=127.0.0.1` (that is how every kind of failure can be seen, withou
     flutter run -d windows
     flutter build apk --release --target-platform android-arm,android-arm64
 
+The Microsoft Store's package is `dist/BoxDeckTV.msix`, made in `app/` with `dart run msix:create` (the `msix` package; its settings
+are in `pubspec.yaml`). Delete `build/windows/x64/runner/Release` first: everything in that folder goes in. It isn't signed, since the Store does that:
+to try it here, unpack it with `makeappx unpack`, then `Add-AppxPackage -Register FOLDER\AppxManifest.xml` (Windows' developer mode). Each version sent
+to the Store needs a higher number, in `pubspec.yaml` and `lib/trace.dart`.
+
 Many television sticks are 32-bit (`android-arm`), even recent ones; phones are `android-arm64`.
 
 Android needs its SDK in a folder without spaces that can be written to (`flutter config --android-sdk FOLDER`). For now the

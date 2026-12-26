@@ -1,7 +1,7 @@
 name: boxdeck_app
-description: Watch the channels of a server (docs/PROTOCOL.md), such as a receiver with the BoxDeck plugin.
+description: Watch the channels of your own server, such as a receiver with the BoxDeck plugin.
 publish_to: none
-version: 0.1.0
+version: 1.0.0 # and appVersion in lib/trace.dart. The Microsoft Store takes none that starts with 0
 
 environment:
   sdk: ^3.14.4
@@ -25,8 +25,23 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  msix: ^3.18.0
 
 flutter:
   uses-material-design: true
   assets:
     - lang/
+
+# The Microsoft Store's package: `dart run msix:create` (README). The names and the publisher are the Store's own for this app
+msix_config:
+  store: true
+  display_name: BoxDeck TV
+  publisher_display_name: sferhah
+  identity_name: sferhah.BoxDeckTV
+  publisher: CN=4F262E50-90A5-43E1-BA26-CEA130F1E87D
+  logo_path: windows/runner/resources/store_icon.png
+  trim_logo: false
+  capabilities: internetClient, privateNetworkClientServer
+  languages: en, fr, de, ar, es, it, nl, pl, ru, tr
+  output_path: ../dist
+  output_name: BoxDeckTV
