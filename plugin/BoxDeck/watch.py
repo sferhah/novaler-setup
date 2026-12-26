@@ -74,12 +74,14 @@ def bouquets() -> Json:
         title, _, entries = ctl._parse_bouquet(name)
         kinds = [(i, ref, *ctl._classify(ref)) for i, ref, _ in entries]
         web = [i for i, ref, kind, _ in kinds if kind == "iptv" and iptv.id_of(ref)]
-        lines = web + [i for i, _, _, key in kinds if key in services]
+        aired = [(i, ctl._source_of(key)) for i, _, _, key in kinds if key is not None and key in services]
+        lines = web + [i for i, _ in aired]
         if lines:
             mine = numbered.get(name, {})
             numbers = [mine[i] for i in lines if i in mine]
+            sources = [s for _, s in aired]
             out.append({"file": name, "name": title.replace("::", "").strip(" |:") or name, "channels": len(lines), "iptv": len(web),
-                        "icon": "web" if len(web) == len(lines) else "satellite",
+                        "icon": max(("satellite", "cable", "antenna"), key=sources.count) if sources else "web",  # most of them
                         "numbers": [min(numbers), max(numbers)] if numbers else None})
     return {"bouquets": out}
 
@@ -115,7 +117,7 @@ def channels(bouquet: str, qualities: list[str] | None = None) -> Json:
                           "sat": sat, "number": numbers.get(i),
                           "logo": _logo(ref, name, logos)})
             if key in services:
-                items[-1].update(icon="satellite", badge=None if sat is None else pos_label(sat), qualities=of,
+                items[-1].update(icon=ctl._source_of(key), badge=None if sat is None else pos_label(sat), qualities=of,
                                  stream="stream?ref=" + quote(ref, safe=""), kind="ts")
         elif kind == "iptv" and iptv.id_of(ref):  # never its address: it can hold a login
             name = iptv.name_of(ref, desc)

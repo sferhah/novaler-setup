@@ -23,6 +23,17 @@ class WatchApi(unittest.TestCase):
     def test_lists_with_a_receivable_channel_and_clean_names(self):
         self.assertEqual(watch.bouquets(), {"bouquets": [{"file": "userbouquet.fr.tv", "name": "19,2 E - TNT Fr", "channels": 2, "iptv": 0, "icon": "satellite", "numbers": [1, 3]}]})
 
+    def test_cable_and_terrestrial_channels_are_not_said_to_be_from_a_satellite(self):
+        cable, aerial, aerial2 = ref(0x11, ns=0xFFFF0000), ref(0x12, ns=0xEEEE0000), ref(0x13, ns=0xEEEE2A1F)
+        for r in (cable, aerial, aerial2):
+            self.box.channel(r, "Local %s" % r[7:9])
+        for name, refs in (("cable", [cable]), ("aerial", [aerial, aerial2, FR2]), ("both", [cable, aerial, FR2])):
+            self.box.favourites("userbouquet.%s.tv" % name, name, refs)
+        self.assertEqual({b["name"]: b["icon"] for b in watch.bouquets()["bouquets"]},
+                         {"19,2 E - TNT Fr": "satellite", "cable": "cable", "aerial": "antenna", "both": "satellite"})
+        items = watch.channels("userbouquet.both.tv")["items"]
+        self.assertEqual([(i["icon"], i["badge"], i["sat"]) for i in items], [("cable", None, None), ("antenna", None, None), ("satellite", "19.2\u00b0E", 192)])
+
     def test_channels_sections_and_availability(self):
         items = watch.channels("userbouquet.fr.tv")["items"]
         self.assertEqual([(i["type"], i["name"], i.get("available")) for i in items],

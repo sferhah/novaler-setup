@@ -898,6 +898,11 @@ class Controller(object):
         top = (key[3] >> 16) & 0xFFFF
         return top if top < 3600 else None
 
+    @staticmethod
+    def _source_of(key: ServiceKey) -> str:
+        """Where a broadcast channel comes from, as docs/PROTOCOL.md names it."""
+        return {0xFFFF: "cable", 0xEEEE: "antenna"}.get((key[3] >> 16) & 0xFFFF, "satellite")
+
     def _missing_kind(self, key: ServiceKey, configured: set[int]) -> str:
         """'dead' if the channel should be on a satellite we receive, else 'elsewhere'."""
         sat = self._sat_of(key)
